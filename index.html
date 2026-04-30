@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Loteria Checker - Gerador e Conferidor de Volantes</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a472a 0%, #0e2a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 248, 225, 0.95);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+
+        .header {
+            background: #ffd966;
+            padding: 20px 28px;
+            text-align: center;
+            border-bottom: 5px solid #c27e0e;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2c3e2f;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 0 #ffb347;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            font-weight: 600;
+            color: #3b2a1f;
+        }
+
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding: 28px 24px;
+        }
+
+        .panel {
+            flex: 1;
+            min-width: 280px;
+            background: #fffef7;
+            border-radius: 32px;
+            padding: 20px 24px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .panel:hover {
+            transform: translateY(-3px);
+        }
+
+        .panel h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 16px;
+            border-left: 9px solid #f5b042;
+            padding-left: 15px;
+            color: #2b482f;
+        }
+
+        .lottery-type {
+            background: #f3eed9;
+            border-radius: 40px;
+            padding: 12px 16px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .type-btn {
+            background: #e0d6b9;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c3e2a;
+            box-shadow: inset 0 1px 1px white, 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .type-btn.active {
+            background: #ffb347;
+            color: white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            border: 1px solid #e68a2e;
+        }
+
+        .numbers-area {
+            background: #faf6e9;
+            border-radius: 28px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .badge {
+            font-size: 0.85rem;
+            background: #d9cfaa;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+        }
+
+        .number-balls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .ball {
+            width: 52px;
+            height: 52px;
+            background: radial-gradient(circle at 30% 30%, #ffdd99, #ffb347);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #2c2b26;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 2px solid #ffe6b3;
+        }
+
+        .btn-primary {
+            background: #2b6e3c;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 10px 6px;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:hover {
+            background: #1f552d;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #b97f2e;
+        }
+
+        .btn-secondary:hover {
+            background: #9b661f;
+        }
+
+        .volante-row {
+            background: #fef7e0;
+            border-radius: 28px;
+            padding: 14px;
+            margin-bottom: 18px;
+            border-left: 8px solid #f5b042;
+            transition: all 0.1s;
+        }
+
+        .volante-title {
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: baseline;
+        }
+
+        .volante-nums {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .mini-ball {
+            width: 40px;
+            height: 40px;
+            background: #ffd966;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .check-result {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 30px;
+            background: #e8e2ce;
+        }
+
+        .acertos-highlight {
+            background: #c0e0b0;
+            color: #1f4f1a;
+            padding: 2px 10px;
+            border-radius: 40px;
+        }
+
+        .empty-message {
+            color: #7e6b48;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .footer-note {
+            background: #e5d9bf;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #3c2f1d;
+        }
+        @media (max-width: 780px) {
+            .ball { width: 42px; height: 42px; font-size: 1.2rem; }
+            .mini-ball { width: 34px; height: 34px; font-size: 0.9rem; }
+            .panel h2 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎲 SORTEIO LOTÉRICO 🎯</h1>
+        <p>⚡ gere números aleatórios | confira seus volantes instantaneamente ⚡</p>
+    </div>
+
+    <div class="two-columns">
+        <!-- COLUDA ESQUERDA: SORTEIO OFICIAL -->
+        <div class="panel">
+            <h2>📢 RESULTADO OFICIAL</h2>
+            <div class="lottery-type">
+                <button class="type-btn active" data-lottery="megasena">Mega-Sena (6)</button>
+                <button class="type-btn" data-lottery="lotofacil">Lotofácil (15)</button>
+                <button class="type-btn" data-lottery="quina">Quina (5)</button>
+            </div>
+            <div class="numbers-area">
+                <div class="badge">🎲 SORTEIO VIGENTE</div>
+                <div id="drawnNumbersContainer" class="number-balls">
+                    <!-- números sorteados aparecem aqui -->
+                </div>
+                <div>
+                    <button id="generateDrawBtn" class="btn-primary">✨ REALIZAR NOVO SORTEIO ✨</button>
+                </div>
+                <p style="font-size: 0.8rem; margin-top: 12px;">*Clique para gerar números oficiais aleatórios e conferir todos os volantes</p>
+            </div>
+        </div>
+
+        <!-- COLUNA DIREITA: VOLANTES E CONFERÊNCIA -->
+        <div class="panel">
+            <h2>📋 MEUS VOLANTES</h2>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 20px;">
+                <button id="addRandomTicketBtn" class="btn-primary" style="background:#4a7c59;">➕ Volante Aleatório</button>
+                <button id="clearTicketsBtn" class="btn-secondary btn-primary" style="background:#a56b2f;">🗑️ Limpar Todos</button>
+            </div>
+            <div id="ticketsList">
+                <!-- lista de volantes dinâmica -->
+                <div class="empty-message">✨ Nenhum volante ainda. Clique em "+ Volante Aleatório"</div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">
+        💡 Cada volante é comparado com o sorteio atual. <strong>Acertos destacados em verde</strong>. Gere novos sorteios e veja a mágica!
+    </div>
+</div>
+
+<script>
+    // ---------- CONFIGURAÇÕES DAS MODALIDADES ----------
+    const LOTTERY_RULES = {
+        megasena: { name: "Mega-Sena", quantity: 6, maxNum: 60, minNum: 1 },
+        lotofacil: { name: "Lotofácil", quantity: 15, maxNum: 25, minNum: 1 },
+        quina: { name: "Quina", quantity: 5, maxNum: 80, minNum: 1 }
+    };
+
+    // Estado global
+    let currentLottery = "megasena";      // megasena, lotofacil, quina
+    let currentDrawNumbers = [];           // números sorteados atuais (ex: [12,34,56...])
+    let tickets = [];                      // array de volantes: cada volante = { id: timestamp, numbers: [], lotteryType: string }
+
+    // ---------- FUNÇÕES AUXILIARES ----------
+    function getRule() {
+        return LOTTERY_RULES[currentLottery];
+    }
+
+    // gera números aleatórios únicos (sorted crescente)
+    function generateUniqueNumbers(quantity, min, max) {
+        if (quantity > (max - min + 1)) throw new Error("Quantidade maior que range disponível");
+        const numsSet = new Set();
+        while (numsSet.size < quantity) {
+            const rand = Math.floor(Math.random() * (max - min + 1)) + min;
+            numsSet.add(rand);
+        }
+        return Array.from(numsSet).sort((a,b) => a - b);
+    }
+
+    // gera sorteio oficial baseado na modalidade atual
+    function generateOfficialDraw() {
+        const rule = getRule();
+        const newDraw = generateUniqueNumbers(rule.quantity, rule.minNum, rule.maxNum);
+        currentDrawNumbers = [...newDraw];
+        renderDrawNumbers();
+        checkAllTickets();    // após novo sorteio, reavalia todos os volantes
+        return newDraw;
+    }
+
+    // gera um volante aleatório (de acordo com a modalidade atual)
+    function generateRandomTicket() {
+        const rule = getRule();
+        const numbers = generateUniqueNumbers(rule.quantity, rule.minNum, rule.maxNum);
+        return {
+            id: Date.now() + Math.random() * 10000,
+            numbers: numbers,
+            lotteryType: currentLottery
+        };
+    }
+
+    // adiciona volante à lista (com o tipo atual)
+    function addTicket(ticket) {
+        tickets.push(ticket);
+        renderTicketsList();
+        // se já houver sorteio corrente, confere esse volante (já será renderizado)
+        if (currentDrawNumbers.length > 0) {
+            // a conferência acontece no renderTicketsList a cada chamada
+        }
+        checkAllTickets(); // força reavaliação e atualização dos acertos (redundante mas seguro)
+    }
+
+    // remove todos volantes
+    function clearTickets() {
+        tickets = [];
+        renderTicketsList();
+    }
+
+    // calcula quantos números de um volante estão presentes no sorteio atual
+    function getMatches(ticketNumbers, drawNumbers) {
+        if (!drawNumbers.length) return 0;
+        const drawSet = new Set(drawNumbers);
+        let count = 0;
+        for (let num of ticketNumbers) {
+            if (drawSet.has(num)) count++;
+        }
+        return count;
+    }
+
+    // verifica TODOS os tickets e atualiza interface (já chamado nos renders)
+    function checkAllTickets() {
+        if (!currentDrawNumbers.length) {
+            renderTicketsList(); // sem sorteio, exibe sem acertos
+            return;
+        }
+        renderTicketsList(); // renderiza com informações de acertos
+    }
+
+    // RENDER: exibe bolas do sorteio oficial
+    function renderDrawNumbers() {
+        const container = document.getElementById("drawnNumbersContainer");
+        if (!container) return;
+        if (!currentDrawNumbers.length) {
+            container.innerHTML = `<div style="color:#7a6741;">📭 Nenhum sorteio ativo. Clique em "REALIZAR NOVO SORTEIO"</div>`;
+            return;
+        }
+        const rule = getRule();
+        container.innerHTML = currentDrawNumbers.map(num => `<div class="ball">${num}</div>`).join('');
+        // também mostra pequeno subtítulo com a quantidade
+        const parentDiv = container.parentElement;
+        let existingSub = parentDiv.querySelector('.draw-subtitle');
+        if(!existingSub) {
+            const sub = document.createElement('div');
+            sub.className = 'draw-subtitle';
+            sub.style.fontSize = '0.8rem';
+            sub.style.marginTop = '8px';
+            sub.style.color = '#6b4c2c';
+            parentDiv.appendChild(sub);
+            existingSub = sub;
+        }
+        existingSub.innerHTML = `🎯 ${rule.name} — ${currentDrawNumbers.length} números sorteados`;
+    }
+
+    // renderizar lista de volantes com conferência (se houver sorteio)
+    function renderTicketsList() {
+        const container = document.getElementById("ticketsList");
+        if (!container) return;
+        if (!tickets.length) {
+            container.innerHTML = `<div class="empty-message">🎟️ Nenhum volante registrado. Clique em "+ Volante Aleatório" para começar!</div>`;
+            return;
+        }
+
+        const ruleCurrent = getRule();
+        const drawExists = currentDrawNumbers.length > 0;
+        const drawSet = drawExists ? new Set(currentDrawNumbers) : null;
+
+        let html = '';
+        tickets.forEach((ticket, idx) => {
+            // Verifica se o tipo do volante é igual à modalidade atual (senão, aviso)
+            const isSameType = (ticket.lotteryType === currentLottery);
+            let matchCount = 0;
+            let matchDetails = [];
+            if (drawExists && isSameType) {
+                // somente confere se a modalidade for igual (evita comparar mega com lotofácil)
+                const ticketSet = new Set(ticket.numbers);
+                for(let num of ticket.numbers) {
+                    if(drawSet.has(num)) matchCount++;
+                }
+                matchDetails = ticket.numbers.map(num => ({
+                    num: num,
+                    match: drawSet.has(num)
+                }));
+            } else if (drawExists && !isSameType) {
+                matchCount = -1; // indicar incompatível
+            }
+
+            // wrapper para cada volante
+            html += `<div class="volante-row">`;
+            html += `<div class="volante-title"><span>🎫 Volante #${idx+1} (${LOTTERY_RULES[ticket.lotteryType]?.name || ticket.lotteryType})</span>`;
+            if (drawExists && isSameType) {
+                html += `<span class="check-result">✅ ACERTOS: <strong class="acertos-highlight">${matchCount}</strong> / ${ticket.numbers.length}</span>`;
+            } else if (drawExists && !isSameType) {
+                html += `<span class="check-result" style="background:#e7cf9e;">⚠️ Modalidade diferente do sorteio atual</span>`;
+            } else {
+                html += `<span class="check-result">⏳ Sem sorteio ativo</span>`;
+            }
+            html += `<button data-id="${ticket.id}" class="remove-ticket-btn" style="background:#c97e4a; border:none; border-radius:40px; padding:4px 12px; color:white; font-weight:bold; cursor:pointer;">🗑️</button>`;
+            html += `</div><div class="volante-nums">`;
+
+            // exibir números com highlight se houver acerto
+            if (drawExists && isSameType && matchDetails.length) {
+                for (let item of matchDetails) {
+                    const highlightClass = item.match ? 'style="background:#6fbf4c; color:white; box-shadow:0 0 0 2px #e5ffc7;"' : '';
+                    html += `<div class="mini-ball" ${highlightClass}>${item.num}</div>`;
+                }
+            } else {
+                // exibir normal sem destaque
+                for (let num of ticket.numbers) {
+                    html += `<div class="mini-ball">${num}</div>`;
+                }
+            }
+            html += `</div>`;
+            // se o volante não for do tipo atual e houver sorteio, sugerir criar volante do tipo correto
+            if (drawExists && !isSameType && currentDrawNumbers.length) {
+                html += `<div style="font-size:0.7rem; margin-top:6px; color:#b4682d;">💡 Este volante é de ${LOTTERY_RULES[ticket.lotteryType]?.name}. Altere o tipo de sorteio acima ou gere volante compatível.</div>`;
+            }
+            html += `</div>`;
+        });
+        container.innerHTML = html;
+
+        // adicionar evento de remoção para cada botão
+        document.querySelectorAll('.remove-ticket-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseFloat(btn.getAttribute('data-id'));
+                removeTicketById(id);
+                e.stopPropagation();
+            });
+        });
+    }
+
+    function removeTicketById(id) {
+        tickets = tickets.filter(t => t.id !== id);
+        renderTicketsList();
+        if (currentDrawNumbers.length) checkAllTickets();
+    }
+
+    // Sincroniza a criação de um volante com a modalidade atual
+    function addRandomTicketOfCurrentType() {
+        const newTicket = generateRandomTicket();
+        addTicket(newTicket);
+    }
+
+    // Alterar modalidade (mega, lotofacil, quina) - reseta o sorteio atual? (para coerência, podemos resetar sorteio ou manter limpo)
+    // Vamos fazer: ao mudar a modalidade, manter os volantes? porém os volantes de tipo diferente ficam incompatíveis. Melhor limpar o sorteio atual e gerar um novo automaticamente? 
+    // Para UX: ao trocar modalidade, geramos um novo sorteio oficial correspondente e limpamos? Mas mantemos os volantes (para o usuário poder adicionar novos ou ver antigos)
+    // Vamos trocar modalidade, resetar sorteio atual e gerar um sorteio automático para a nova modalidade. Todos os volantes existentes são mantidos (mas conferência só ocorre com tipos iguais)
+    function switchLotteryType(type) {
+        if (type === currentLottery) return;
+        currentLottery = type;
+        // atualizar estilo dos botões
+        document.querySelectorAll('.type-btn').forEach(btn => {
+            if (btn.getAttribute('data-lottery') === type) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        // Gerar novo sorteio automático para a nova modalidade
+        generateOfficialDraw(); // gera números novos com regra atual, já renderiza e confere volantes.
+        // Atenção: volantes de outras modalidades agora ficarão com aviso, mas não são removidos.
+        renderTicketsList(); // re-render conferência
+    }
+
+    // Inicialização da página: carregar sorteio inicial, e volantes exemplo (opcional 2 volantes de demonstração)
+    function init() {
+        // Ao iniciar, gerar sorteio da mega-sena
+        generateOfficialDraw();
+        // Adicionar alguns volantes de exemplo educativos
+        const rule = getRule(); // mega inicial
+        const ex1 = { id: Date.now() + 1, numbers: [12, 25, 34, 42, 51, 60], lotteryType: "megasena" };
+        const ex2 = { id: Date.now() + 2, numbers: [4, 11, 23, 35, 44, 58], lotteryType: "megasena" };
+        tickets.push(ex1, ex2);
+        renderTicketsList();
+
+        // Botões eventos
+        document.getElementById("generateDrawBtn").addEventListener("click", () => {
+            generateOfficialDraw();
+        });
+
+        document.getElementById("addRandomTicketBtn").addEventListener("click", () => {
+            addRandomTicketOfCurrentType();
+        });
+
+        document.getElementById("clearTicketsBtn").addEventListener("click", () => {
+            clearTickets();
+        });
+
+        // eventos dos botões de tipo
+        document.querySelectorAll(".type-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const lotType = btn.getAttribute("data-lottery");
+                if (lotType) switchLotteryType(lotType);
+            });
+        });
+    }
+
+    // Sobrescrever generateOfficialDraw para também renderizar e checar tickets após mudanças
+    const originalGenerate = generateOfficialDraw;
+    window.generateOfficialDraw = generateOfficialDraw;
+
+    // Iniciar tudo
+    init();
+</script>
+</body>
+</html>
